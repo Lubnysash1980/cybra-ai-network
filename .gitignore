@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+blockchain.json
+blockchain.json.tmp
+blockchain.json.corrupt-*
