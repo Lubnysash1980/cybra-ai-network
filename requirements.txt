@@ -1,0 +1,2 @@
+# Runtime dependency for asynchronous file persistence
+aiofiles>=23.2.1,<26
