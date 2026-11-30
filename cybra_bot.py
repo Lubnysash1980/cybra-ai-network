@@ -29,8 +29,16 @@ def load_state():
 
 def save_state(data):
     os.makedirs(CYBRA_HOME, exist_ok=True)
-    with open(STATE_FILE, "w") as f:
-        json.dump(data, f, indent=2)
+    temp_file = STATE_FILE + ".tmp"
+    try:
+        with open(temp_file, "w", encoding="utf-8") as state_file:
+            json.dump(data, state_file, indent=2)
+            state_file.flush()
+            os.fsync(state_file.fileno())
+        os.replace(temp_file, STATE_FILE)
+    finally:
+        if os.path.exists(temp_file):
+            os.remove(temp_file)
 
 class AutoStable:
     def health(self):
@@ -49,9 +57,22 @@ class AutoStable:
 
     def update(self):
         print("[CYBRA] update from git")
-        subprocess.run(["git", "-C", REPO_DIR, "pull"], check=False)
+        if not os.path.isdir(REPO_DIR):
+            raise FileNotFoundError(f"CYBRA repository directory not found: {REPO_DIR}")
+
+        result = subprocess.run(
+            ["git", "-C", REPO_DIR, "pull", "--ff-only"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip()
+            raise RuntimeError(detail or "git pull failed")
+
         st = load_state()
         st["last_update"] = time.time()
+        st["last_update_status"] = "success"
         save_state(st)
 
     def upgrade(self):
