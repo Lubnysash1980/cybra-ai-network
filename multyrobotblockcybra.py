@@ -41,7 +41,6 @@ class Block:
                 "previous_hash": self.previous_hash,
             },
             sort_keys=True,
-            separators=(",", ":"),
         ).encode("utf-8")
         return hash_data(payload)
 
